@@ -40,6 +40,15 @@ export function AuthProvider({ children }) {
     return loggedIn;
   }, []);
 
+  // NEW: Google / Microsoft sign-in (simulated in sample mode).
+  const loginWithProvider = useCallback(async (provider, email) => {
+    const { token, user: loggedIn } = (await authService.oauthLogin({ provider, email })).data;
+    if (loggedIn.role !== 'super_admin') throw new Error('Access denied. Super Admin role required.');
+    setSession(token, loggedIn);
+    setUser(loggedIn);
+    return loggedIn;
+  }, []);
+
   const logout = useCallback(() => {
     clearSession();
     setUser(null);
@@ -50,7 +59,10 @@ export function AuthProvider({ children }) {
     setStoredUser(next);
   }, []);
 
-  const value = useMemo(() => ({ user, loading, login, logout, updateUser }), [user, loading, login, logout, updateUser]);
+  const value = useMemo(
+    () => ({ user, loading, login, loginWithProvider, logout, updateUser }),
+    [user, loading, login, loginWithProvider, logout, updateUser],
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

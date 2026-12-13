@@ -1,8 +1,11 @@
 import { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { AlertCircle, BarChart3, Eye, EyeOff, Lock, Mail, ShieldCheck, Building2 } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { AlertCircle, BarChart3, CheckCircle2, Eye, EyeOff, Lock, Mail, ShieldCheck, Building2 } from 'lucide-react';
 import Logo from '../components/common/Logo';
+import ProviderButtons from '../components/auth/ProviderButtons';
+import SampleProviderDialog from '../components/auth/SampleProviderDialog';
 import { useAuth } from '../context/AuthContext';
+import { oauthStartUrl } from '../services/authService';
 import { USE_MOCK } from '../constants';
 import { getErrorMessage } from '../utils/format';
 
@@ -16,7 +19,7 @@ const validate = ({ email, password }) => {
 };
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, loginWithProvider } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [form, setForm] = useState({ email: '', password: '' });
@@ -24,6 +27,8 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [provider, setProvider] = useState(null); // NEW: provider whose sample dialog is open
+  const notice = location.state?.notice; // NEW: "Password updated" message after a reset
 
   const change = (e) => {
     setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
@@ -46,6 +51,19 @@ export default function LoginPage() {
       setServerError(getErrorMessage(err, 'Login failed. Please try again.'));
       setBusy(false);
     }
+  };
+
+  // NEW: Google / Microsoft buttons
+  const chooseProvider = (name) => {
+    setServerError('');
+    if (USE_MOCK) setProvider(name); // sample mode: simulated account picker
+    else window.location.assign(oauthStartUrl(name)); // live mode: backend redirect (added later)
+  };
+
+  const submitProvider = async (email) => {
+    await loginWithProvider(provider, email); // throws on rejection, the dialog shows the message
+    setProvider(null);
+    navigate(location.state?.from || '/dashboard', { replace: true });
   };
 
   const fillDemo = () => {
@@ -77,6 +95,12 @@ export default function LoginPage() {
           <p>Enter your platform administrator credentials.</p>
 
           <form onSubmit={submit} noValidate>
+            {notice && (
+              <div className="alert alert-success" role="status">
+                <CheckCircle2 size={18} style={{ flexShrink: 0 }} />
+                <span>{notice}</span>
+              </div>
+            )}
             {serverError && (
               <div className="alert alert-error" role="alert">
                 <AlertCircle size={18} style={{ flexShrink: 0 }} />
@@ -94,7 +118,10 @@ export default function LoginPage() {
             </div>
 
             <div className="field">
-              <label htmlFor="password">Password</label>
+              <div className="label-row">
+                <label htmlFor="password">Password</label>
+                <Link to="/forgot-password" className="link-btn">Forgot password?</Link>
+              </div>
               <div className="input-wrap has-trail">
                 <Lock size={17} className="lead" />
                 <input id="password" name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" className={`input ${errors.password ? 'has-error' : ''}`} placeholder="Enter your password" value={form.password} onChange={change} />
@@ -111,6 +138,8 @@ export default function LoginPage() {
             </button>
           </form>
 
+          <ProviderButtons onSelect={chooseProvider} disabled={busy} />
+
           {USE_MOCK && (
             <div className="demo-box">
               <strong>Sample data mode</strong>
@@ -120,6 +149,8 @@ export default function LoginPage() {
           )}
         </div>
       </section>
+
+      {provider && <SampleProviderDialog provider={provider} onCancel={() => setProvider(null)} onSubmit={submitProvider} />}
     </div>
   );
 }

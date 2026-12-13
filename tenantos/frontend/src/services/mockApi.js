@@ -45,7 +45,15 @@ function load() {
 }
 
 let db = load();
-let adminPassword = 'Admin@123'; // sample credential, memory only
+
+// Sample credential. It is kept in the saved sample state (not just memory) so that a password
+// reset still works after the page reloads. Sample data only: never do this with real passwords.
+const DEFAULT_PASSWORD = 'Admin@123';
+const sampleState = () => {
+  db.sample = db.sample || { password: null, resetTokens: {} };
+  return db.sample;
+};
+const currentPasswordValue = () => sampleState().password || DEFAULT_PASSWORD;
 
 // ---------------------------------------------------------------- helpers
 const startOfMonth = (d) => new Date(d.getFullYear(), d.getMonth(), 1);
@@ -106,7 +114,7 @@ const newestFirst = (a, b) => new Date(b.createdAt) - new Date(a.createdAt);
 export async function login({ email, password }) {
   await wait(400);
   const e = String(email || '').trim().toLowerCase();
-  if (e === SUPER_ADMIN.email && password === adminPassword) {
+  if (e === SUPER_ADMIN.email && password === currentPasswordValue()) {
     const user = { ...SUPER_ADMIN, ...db.settings.profile };
     return ok({ token: 'sample-token-not-a-real-jwt', user });
   }
@@ -115,6 +123,66 @@ export async function login({ email, password }) {
     throw new ApiError('Access denied. Super Admin role required.', 403);
   }
   throw new ApiError('Invalid email or password.', 401);
+}
+
+const EMAIL_RE = /^\S+@\S+\.\S+$/;
+const PROVIDER_NAMES = { google: 'Google', microsoft: 'Microsoft' };
+
+function newSampleToken() {
+  const bytes = new Uint8Array(24);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+const isSuperAdminEmail = (e) => e === SUPER_ADMIN.email || e === db.settings.profile.email.toLowerCase();
+
+// Sign in with Google / Microsoft (SIMULATED in sample mode).
+// Real sign-in needs the backend plus client IDs from Google Cloud / Microsoft Entra.
+// Rule shown here: the provider account's email must belong to an existing Super Admin.
+export async function oauthLogin({ provider, email }) {
+  await wait(500);
+  if (!PROVIDER_NAMES[provider]) throw new ApiError('Unknown sign-in provider.', 400);
+  const e = String(email || '').trim().toLowerCase();
+  if (!EMAIL_RE.test(e)) throw new ApiError('Enter a valid email address.', 422, { email: 'Enter a valid email address.' });
+  if (!isSuperAdminEmail(e)) {
+    throw new ApiError(`That ${PROVIDER_NAMES[provider]} account is not registered as a Super Admin. Ask an existing Super Admin for access.`, 403);
+  }
+  addLog('login', `Super Admin signed in with ${PROVIDER_NAMES[provider]}`, null, { id: SUPER_ADMIN.id, name: db.settings.profile.name });
+  save(db);
+  return ok({ token: 'sample-token-not-a-real-jwt', user: { ...SUPER_ADMIN, ...db.settings.profile } });
+}
+
+// Forgot password. The reply is deliberately the same whether or not the email exists,
+// so the form cannot be used to discover which emails are registered.
+export async function forgotPassword({ email }) {
+  await wait(500);
+  const e = String(email || '').trim().toLowerCase();
+  if (!EMAIL_RE.test(e)) throw new ApiError('Enter a valid email address.', 422, { email: 'Enter a valid email address.' });
+  const message = 'If an account exists for that email, a password reset link has been sent.';
+  if (!isSuperAdminEmail(e)) return ok({ message });
+
+  const token = newSampleToken();
+  sampleState().resetTokens[token] = { expires: Date.now() + 30 * 60 * 1000 };
+  save(db);
+  // No email can be sent in sample mode, so the link is returned for the screen to show.
+  return ok({ message, devResetLink: `${window.location.origin}/reset-password?token=${token}` });
+}
+
+export async function resetPassword({ token, password }) {
+  await wait(500);
+  if (!password || password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+    throw new ApiError('Validation failed.', 422, { password: 'Use at least 8 characters, with letters and numbers.' });
+  }
+  const tokens = sampleState().resetTokens;
+  const entry = tokens[token];
+  if (!entry || entry.expires < Date.now()) {
+    throw new ApiError('This reset link is invalid or has expired. Request a new one.', 400);
+  }
+  delete tokens[token]; // single use
+  sampleState().password = password;
+  addLog('admin_action', 'Reset account password via the forgot-password link', null, { id: SUPER_ADMIN.id, name: db.settings.profile.name });
+  save(db);
+  return ok({ message: 'Your password has been updated.' });
 }
 
 export async function me() {
@@ -349,9 +417,9 @@ export async function updateProfile({ name, email, phone }) {
 
 export async function changePassword({ currentPassword, newPassword }) {
   await wait(400);
-  if (currentPassword !== adminPassword) throw new ApiError('Current password is incorrect.', 401);
+  if (currentPassword !== currentPasswordValue()) throw new ApiError('Current password is incorrect.', 401);
   if (!newPassword || newPassword.length < 8) throw new ApiError('New password must be at least 8 characters.', 422);
-  adminPassword = newPassword;
+  sampleState().password = newPassword;
   addLog('admin_action', 'Changed account password', null, { id: SUPER_ADMIN.id, name: db.settings.profile.name });
   save(db);
   return ok({ message: 'Password updated (sample session only).' });
