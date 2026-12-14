@@ -7,7 +7,8 @@ Platform-level API for the Super Admin console.
 | Step | State |
 |------|-------|
 | Server, config, error handling, validators, `/health` | Done (this commit) |
-| Models, JWT auth, dashboard / organizations / users / analytics / activity APIs | Next commits |
+| Database models and API response mapping (`src/models`, `src/utils/dto.js`, `docs/DATABASE.md`) | Done (this commit) |
+| JWT auth, dashboard / organizations / users / analytics / activity APIs | Next commits |
 
 ## Run it (Windows PowerShell)
 
@@ -56,6 +57,7 @@ backend/
 │  ├─ server.js        starts the server and connects MongoDB
 │  ├─ app.js           builds the Express app (security headers, CORS, JSON, routes)
 │  ├─ config/          env.js (validated settings), db.js
+│  ├─ models/          Organization, User, ActivityLog, PlatformAdmin, PlatformConfig, Counter
 │  ├─ middleware/      errorHandler.js (one JSON error format for everything)
 │  └─ utils/           validators, pagination, month helpers, security helpers
 └─ tests/
