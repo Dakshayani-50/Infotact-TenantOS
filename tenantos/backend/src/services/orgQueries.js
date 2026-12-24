@@ -1,7 +1,6 @@
 import mongoose from 'mongoose';
 import { Organization, User, ActivityLog } from '../models/index.js';
 import { config } from '../config/env.js';
-import { addMonthsUTC, startOfMonthUTC } from '../utils/months.js';
 import { ORG_CODE_RE } from '../utils/orgQuery.js';
 
 // All MongoDB queries used by the organizations and dashboard endpoints live here.
@@ -57,9 +56,8 @@ export const orgsBefore = (date) => Organization.countDocuments({ registeredAt: 
 export const usersBefore = (date) => User.countDocuments({ createdAt: { $lt: date } });
 
 async function monthlyCounts(Model, field, from, to) {
-  const end = addMonthsUTC(startOfMonthUTC(to), 1);
   const rows = await Model.aggregate([
-    { $match: { [field]: { $gte: from, $lt: end } } },
+    { $match: { [field]: { $gte: from, $lte: to } } }, // exact bounds, so custom day ranges are accurate
     { $group: { _id: { $dateToString: { format: '%Y-%m', date: `$${field}`, timezone: 'UTC' } }, n: { $sum: 1 } } },
   ]);
   return Object.fromEntries(rows.map((r) => [r._id, r.n]));

@@ -20,12 +20,16 @@ const ROUTES = [
   ['GET', '/api/super-admin/organizations'],
   ['GET', '/api/super-admin/organizations/ORG-1001'],
   ['PATCH', '/api/super-admin/organizations/ORG-1001/status'],
+  ['GET', '/api/super-admin/users'],
+  ['GET', '/api/super-admin/users/stats'],
+  ['GET', '/api/super-admin/analytics'],
+  ['GET', '/api/super-admin/activity-logs'],
 ];
 
 const call = (method, path, headers = {}) =>
   fetch(base + path, { method, headers: { 'Content-Type': 'application/json', ...headers }, body: method === 'PATCH' ? JSON.stringify({ status: 'suspended' }) : undefined });
 
-test('no token: every dashboard and organization route answers 401', async () => {
+test('no token: every platform route answers 401', async () => {
   for (const [m, p] of ROUTES) assert.equal((await call(m, p)).status, 401, `${m} ${p}`);
 });
 

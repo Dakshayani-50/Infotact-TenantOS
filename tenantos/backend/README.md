@@ -10,7 +10,7 @@ Platform-level API for the Super Admin console.
 | Database models and API response mapping (`src/models`, `src/utils/dto.js`, `docs/DATABASE.md`) | Done (this commit) |
 | JWT login and Super Admin authorization (`/api/auth/*`, `requireSuperAdmin`) | Done (this commit) |
 | Dashboard and organizations APIs (`/api/super-admin/dashboard`, `/api/super-admin/organizations`) | Done (this commit) |
-| Users / analytics / activity-log APIs | Next commits |
+| Users, analytics and activity-log APIs | Done (this commit) |
 
 ## Run it (Windows PowerShell)
 
@@ -96,6 +96,17 @@ All routes need `Authorization: Bearer <token>` from a Super Admin (see above). 
 List response: `{ "success": true, "data": [ ... ], "meta": { "page": 1, "limit": 10, "total": 23, "totalPages": 3 } }`.
 
 Status-change errors: `422` invalid status, `404` unknown organization, `409` already in that status.
+
+### Users, analytics and activity logs
+
+| Method | Path | What it does |
+|--------|------|--------------|
+| GET | `/api/super-admin/users` | Tenant users with their organization. Query: `search` (name, email, code), `role` (`admin`, `manager`, `viewer`), `status` (`active`, `inactive`), `organization` (`ORG-1001`), `sort` (`name`, `email`, `role`, `status`, `createdAt`), `order`, `page`, `limit` |
+| GET | `/api/super-admin/users/stats` | Role and status counts, new users in the range, monthly user growth, top 10 organizations by users. Takes the same range parameters as analytics |
+| GET | `/api/super-admin/analytics` | Everything the Analytics charts need: summary numbers, organization and user growth (monthly and cumulative), status and role distribution, users per organization |
+| GET | `/api/super-admin/activity-logs` | Audit trail, newest first. Query: `search`, `action`, `from`, `to` (YYYY-MM-DD, end day included), `page`, `limit` (default 20). `meta.actions` lists the valid action types |
+
+Range for analytics and user stats: `?range=3m|6m|12m` (default `12m`), or exact days with `?from=YYYY-MM-DD&to=YYYY-MM-DD` (at most 36 months). Bad dates give `422` with a message per field.
 
 ## Run the tests
 
