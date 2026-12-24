@@ -11,7 +11,8 @@
     "dev": "node --watch src/server.js",
     "test": "node --test",
     "create-admin": "node src/scripts/createAdmin.js",
-    "smoke": "node tests/smoke/smoke.mjs"
+    "smoke": "node tests/smoke/smoke.mjs",
+    "seed": "node src/scripts/seed.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
