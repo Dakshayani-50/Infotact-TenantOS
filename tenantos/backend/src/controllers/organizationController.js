@@ -9,6 +9,7 @@ const h = createOrganizationHandlers({
   countUsers: q.countUsers,
   saveStatus: q.saveStatus,
   recordActivity: q.recordActivity,
+  orgDetailsExtras: q.orgDetailsExtras,
 });
 
 export const list = asyncHandler(h.list);

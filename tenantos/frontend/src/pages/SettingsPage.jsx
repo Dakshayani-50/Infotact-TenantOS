@@ -61,8 +61,8 @@ function ProfileTab() {
         <Field label="Full name" id="p-name" error={errors.name}>
           <input id="p-name" className={`input ${errors.name ? 'has-error' : ''}`} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
         </Field>
-        <Field label="Email address" id="p-email" error={errors.email}>
-          <input id="p-email" type="email" className={`input ${errors.email ? 'has-error' : ''}`} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+        <Field label="Email address" id="p-email" error={errors.email} hint={USE_MOCK ? undefined : 'Your sign-in email cannot be changed here.'}>
+          <input id="p-email" type="email" disabled={!USE_MOCK} className={`input ${errors.email ? 'has-error' : ''}`} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
         </Field>
         <Field label="Phone (optional)" id="p-phone" error={errors.phone}>
           <input id="p-phone" className="input" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />

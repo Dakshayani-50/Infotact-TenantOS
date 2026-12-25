@@ -52,3 +52,28 @@ test('invalid range is a 422', async () => {
   const { h } = setup();
   await assert.rejects(() => get(h, { from: '2026-12-05', to: '2026-12-01' }), (e) => e.status === 422);
 });
+
+test('previous-period comparison: same length, immediately before, with percent change', async () => {
+  const seen = [];
+  const { h } = setup({
+    orgsBetween: async (f, t) => { seen.push([f.toISOString(), t.toISOString()]); return 1; },
+    usersBetween: async () => 0,
+    usersByOrganizationRoles: async () => [{ id: 'ORG-1001', name: 'Acme', total: 3, admin: 1, manager: 1, viewer: 1 }],
+  });
+  const d = await get(h, { from: '2026-11-01', to: '2026-11-30' }); // 30 days (to the last ms of the 30th)
+  assert.equal(seen[0][1], '2026-11-01T00:00:00.000Z'); // previous period ends where this one starts
+  assert.ok(seen[0][0] < seen[0][1]);
+  assert.equal(d.summary.previousNewOrganizations, 1);
+  assert.equal(d.summary.newOrganizations, 0);
+  assert.equal(d.summary.organizationGrowthPct, -100);
+  assert.equal(d.summary.userGrowthPct, null); // 5 new users vs 0 before: nothing to compare with
+  assert.equal(d.summary.previousNewUsers, 0);
+  assert.equal(d.organizationUserComparison[0].total, 3);
+});
+
+test('percent change is rounded to one decimal', async () => {
+  const { h } = setup({ orgsBetween: async () => 3, usersBetween: async () => 3 });
+  const d = await get(h, { range: '3m' });
+  assert.equal(d.summary.organizationGrowthPct, -33.3); // 2 now vs 3 before
+  assert.equal(d.summary.userGrowthPct, 66.7); // 5 now vs 3 before
+});

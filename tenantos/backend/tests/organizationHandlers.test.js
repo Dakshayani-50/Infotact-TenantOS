@@ -112,3 +112,29 @@ test('if the audit write fails the status change still succeeds and the failure 
   assert.equal(out.body.data.status, 'suspended');
   assert.equal(calls.errors.length, 1);
 });
+
+test('details include role breakdown, newest users and recent activity for the dialog', async () => {
+  const handlers = createOrganizationHandlers({
+    listOrganizations: async () => ({ rows: [], total: 0 }),
+    findOrganization: async () => makeOrg(),
+    countUsers: async () => 3,
+    saveStatus: async () => makeOrg(),
+    recordActivity: async () => {},
+    orgDetailsExtras: async (id) => {
+      assert.equal(id, 'o1');
+      return {
+        roles: { admin: 1, viewer: 2 },
+        recentUsers: [{ userCode: 'USR-2001', name: 'Ravi', email: 'r@acme.io', role: 'admin', status: 'active', createdAt: new Date('2026-12-01') }],
+        recentLogs: [{ logCode: 'LOG-5001', action: 'organization_created', description: 'Acme registered', organizationName: 'Acme', organizationCode: 'ORG-1001', createdAt: new Date('2026-12-02') }],
+      };
+    },
+  });
+  const { out } = await run(handlers.details, { params: { id: 'ORG-1001' } });
+  const d = out.body.data;
+  assert.deepEqual(d.roleBreakdown, { admin: 1, manager: 0, viewer: 2 });
+  assert.equal(d.usersCount, 3);
+  assert.equal(d.recentUsers[0].id, 'USR-2001');
+  assert.equal(d.recentUsers[0].organizationName, 'Acme Corp');
+  assert.equal(d.recentUsers[0].password, undefined);
+  assert.equal(d.recentActivities[0].id, 'LOG-5001');
+});

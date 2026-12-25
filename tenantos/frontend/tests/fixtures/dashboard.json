@@ -1,0 +1,216 @@
+{
+  "success": true,
+  "data": {
+    "range": "12m",
+    "stats": {
+      "totalOrganizations": 10,
+      "activeOrganizations": 6,
+      "suspendedOrganizations": 2,
+      "pendingOrganizations": 2,
+      "totalUsers": 48,
+      "newOrganizations": 2,
+      "newUsers": 5
+    },
+    "organizationGrowth": [
+      {
+        "key": "2026-01",
+        "month": "Jan 26",
+        "count": 1,
+        "cumulative": 1
+      },
+      {
+        "key": "2026-02",
+        "month": "Feb 26",
+        "count": 0,
+        "cumulative": 1
+      },
+      {
+        "key": "2026-03",
+        "month": "Mar 26",
+        "count": 1,
+        "cumulative": 2
+      },
+      {
+        "key": "2026-04",
+        "month": "Apr 26",
+        "count": 0,
+        "cumulative": 2
+      },
+      {
+        "key": "2026-05",
+        "month": "May 26",
+        "count": 0,
+        "cumulative": 2
+      },
+      {
+        "key": "2026-06",
+        "month": "Jun 26",
+        "count": 0,
+        "cumulative": 2
+      },
+      {
+        "key": "2026-07",
+        "month": "Jul 26",
+        "count": 0,
+        "cumulative": 2
+      },
+      {
+        "key": "2026-08",
+        "month": "Aug 26",
+        "count": 0,
+        "cumulative": 2
+      },
+      {
+        "key": "2026-09",
+        "month": "Sep 26",
+        "count": 0,
+        "cumulative": 2
+      },
+      {
+        "key": "2026-10",
+        "month": "Oct 26",
+        "count": 0,
+        "cumulative": 2
+      },
+      {
+        "key": "2026-11",
+        "month": "Nov 26",
+        "count": 0,
+        "cumulative": 2
+      },
+      {
+        "key": "2026-12",
+        "month": "Dec 26",
+        "count": 0,
+        "cumulative": 2
+      }
+    ],
+    "userGrowth": [
+      {
+        "key": "2026-01",
+        "month": "Jan 26",
+        "count": 0,
+        "cumulative": 0
+      },
+      {
+        "key": "2026-02",
+        "month": "Feb 26",
+        "count": 5,
+        "cumulative": 5
+      },
+      {
+        "key": "2026-03",
+        "month": "Mar 26",
+        "count": 0,
+        "cumulative": 5
+      },
+      {
+        "key": "2026-04",
+        "month": "Apr 26",
+        "count": 0,
+        "cumulative": 5
+      },
+      {
+        "key": "2026-05",
+        "month": "May 26",
+        "count": 0,
+        "cumulative": 5
+      },
+      {
+        "key": "2026-06",
+        "month": "Jun 26",
+        "count": 0,
+        "cumulative": 5
+      },
+      {
+        "key": "2026-07",
+        "month": "Jul 26",
+        "count": 0,
+        "cumulative": 5
+      },
+      {
+        "key": "2026-08",
+        "month": "Aug 26",
+        "count": 0,
+        "cumulative": 5
+      },
+      {
+        "key": "2026-09",
+        "month": "Sep 26",
+        "count": 0,
+        "cumulative": 5
+      },
+      {
+        "key": "2026-10",
+        "month": "Oct 26",
+        "count": 0,
+        "cumulative": 5
+      },
+      {
+        "key": "2026-11",
+        "month": "Nov 26",
+        "count": 0,
+        "cumulative": 5
+      },
+      {
+        "key": "2026-12",
+        "month": "Dec 26",
+        "count": 0,
+        "cumulative": 5
+      }
+    ],
+    "statusDistribution": [
+      {
+        "status": "active",
+        "count": 6
+      },
+      {
+        "status": "suspended",
+        "count": 2
+      },
+      {
+        "status": "pending",
+        "count": 2
+      }
+    ],
+    "usersPerOrganization": [
+      {
+        "id": "ORG-1001",
+        "name": "Northwind Traders",
+        "users": 12
+      },
+      {
+        "id": "ORG-1002",
+        "name": "Bluepeak Analytics",
+        "users": 9
+      }
+    ],
+    "recentRegistrations": [
+      {
+        "id": "ORG-1001",
+        "name": "Northwind Traders",
+        "subdomain": "northwind",
+        "status": "active",
+        "registeredAt": "2026-01-26T10:00:00.000Z",
+        "tenantDb": "tenant_northwind",
+        "usersCount": 12
+      }
+    ],
+    "recentActivity": [
+      {
+        "id": "LOG-5001",
+        "action": "organization_created",
+        "description": "Northwind Traders registered on the platform.",
+        "organization": {
+          "id": "ORG-1001",
+          "name": "Northwind Traders"
+        },
+        "user": {
+          "id": "seed",
+          "name": "Seed Script"
+        },
+        "createdAt": "2026-01-26T10:00:00.000Z"
+      }
+    ]
+  }
+}

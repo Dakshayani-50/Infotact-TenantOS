@@ -2,7 +2,7 @@ import ApiError from '../utils/ApiError.js';
 import { ok } from '../utils/response.js';
 import { buildMeta } from '../utils/pagination.js';
 import { cleanString } from '../utils/validators.js';
-import { orgDto, adminActor } from '../utils/dto.js';
+import { orgDto, userDto, logDto, adminActor } from '../utils/dto.js';
 import { buildOrgQuery } from '../utils/orgQuery.js';
 
 export const STATUS_ACTIONS = { active: 'organization_activated', suspended: 'organization_suspended' };
@@ -12,7 +12,16 @@ const plain = (doc) => (typeof doc?.toObject === 'function' ? doc.toObject() : d
 // Organization rules, written without any database code. The data helpers are passed in
 // (dependency injection), exactly like authHandlers.js, so every rule can be tested with fakes.
 // The real wiring is in organizationController.js.
-export function createOrganizationHandlers({ listOrganizations, findOrganization, countUsers, saveStatus, recordActivity, logError = console.error }) {
+export function createOrganizationHandlers({
+  listOrganizations,
+  findOrganization,
+  countUsers,
+  saveStatus,
+  recordActivity,
+  // () => { roles: { admin: n }, recentUsers: [...], recentLogs: [...] }   for the details dialog
+  orgDetailsExtras = async () => ({ roles: {}, recentUsers: [], recentLogs: [] }),
+  logError = console.error,
+}) {
   // GET /organizations?search=&status=&sort=&order=&page=&limit=
   const list = async (req, res) => {
     const q = buildOrgQuery(req.query);
@@ -24,8 +33,14 @@ export function createOrganizationHandlers({ listOrganizations, findOrganization
   const details = async (req, res) => {
     const org = await findOrganization(req.params.id);
     if (!org) throw new ApiError('Organization not found.', 404, undefined, 'ORG_NOT_FOUND');
-    const usersCount = await countUsers(org._id);
-    return ok(res, orgDto({ ...plain(org), usersCount }));
+    const [usersCount, extras] = await Promise.all([countUsers(org._id), orgDetailsExtras(org._id)]);
+    const base = plain(org);
+    return ok(res, {
+      ...orgDto({ ...base, usersCount }),
+      roleBreakdown: { admin: extras.roles.admin || 0, manager: extras.roles.manager || 0, viewer: extras.roles.viewer || 0 },
+      recentUsers: extras.recentUsers.map((u) => userDto(u, base)),
+      recentActivities: extras.recentLogs.map(logDto),
+    });
   };
 
   // PATCH /organizations/:id/status   body: { status: 'active' | 'suspended', reason?: string }

@@ -14,6 +14,8 @@ export function createUserHandlers({
   userMonthlyCounts, // (from, to) => { '2026-11': n }
   usersBefore, // (date) => n
   usersPerOrganization, // (limit) => [{ id, name, users }]
+  usersByOrganizationRoles = async () => [], // (limit) => [{ id, name, total, admin, manager, viewer }]
+  newUsersSince = async () => 0, // (date) => n
   now = () => new Date(),
 }) {
   // GET /users?search=&role=&status=&organization=&sort=&order=&page=&limit=
@@ -31,12 +33,15 @@ export function createUserHandlers({
   // GET /users/stats?range=3m|6m|12m  (or from=&to=)
   const stats = async (req, res) => {
     const range = resolveRange(req.query, now());
-    const [roles, statuses, counts, base, perOrg] = await Promise.all([
+    const current = now();
+    const [roles, statuses, counts, base, perOrg, byOrgRoles, last30] = await Promise.all([
       roleCounts(),
       statusCounts(),
       userMonthlyCounts(range.from, range.to),
       usersBefore(range.from),
       usersPerOrganization(10),
+      usersByOrganizationRoles(10),
+      newUsersSince(new Date(current.getTime() - 30 * 24 * 60 * 60 * 1000)),
     ]);
     const roleDistribution = USER_ROLES.map((role) => ({ role, count: roles?.[role] || 0 }));
     const statusDistribution = USER_STATUSES.map((status) => ({ status, count: statuses?.[status] || 0 }));
@@ -49,10 +54,12 @@ export function createUserHandlers({
       active: statusDistribution.find((s) => s.status === 'active').count,
       inactive: statusDistribution.find((s) => s.status === 'inactive').count,
       newUsers: growth.reduce((s, m) => s + m.count, 0),
+      newUsersLast30Days: last30,
       roleDistribution,
       statusDistribution,
       userGrowth: growth,
       usersPerOrganization: perOrg,
+      usersByOrganization: byOrgRoles,
     });
   };
 

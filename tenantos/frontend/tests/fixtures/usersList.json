@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": "USR-2001",
+      "name": "Aarav Sharma",
+      "email": "aarav.sharma.0@northwind.example",
+      "organizationId": "ORG-1001",
+      "organizationName": "Northwind Traders",
+      "role": "admin",
+      "status": "active",
+      "createdAt": "2026-02-01T09:00:00.000Z"
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "limit": 8,
+    "total": 48,
+    "totalPages": 6
+  }
+}

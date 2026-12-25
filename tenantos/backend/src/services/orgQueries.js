@@ -81,3 +81,34 @@ export async function recentOrganizations(limit) {
 }
 
 export const recentActivity = (limit) => ActivityLog.find({}).sort({ createdAt: -1, _id: -1 }).limit(limit).lean();
+
+// ---- extras used by the organization details dialog, the users page and analytics ----
+
+export async function orgDetailsExtras(orgId) {
+  const [roleRows, recentUsers, recentLogs] = await Promise.all([
+    User.aggregate([{ $match: { organization: orgId } }, { $group: { _id: '$role', n: { $sum: 1 } } }]),
+    User.find({ organization: orgId }).sort({ createdAt: -1, _id: -1 }).limit(5).lean(),
+    ActivityLog.find({ organization: orgId }).sort({ createdAt: -1, _id: -1 }).limit(5).lean(),
+  ]);
+  return { roles: Object.fromEntries(roleRows.map((r) => [r._id, r.n])), recentUsers, recentLogs };
+}
+
+// Organizations with the most users, each split by role: [{ id, name, total, admin, manager, viewer }]
+export async function usersByOrganizationRoles(limit) {
+  const rows = await User.aggregate([
+    { $group: { _id: { org: '$organization', role: '$role' }, n: { $sum: 1 } } },
+    { $group: { _id: '$_id.org', roles: { $push: { role: '$_id.role', n: '$n' } }, total: { $sum: '$n' } } },
+    { $sort: { total: -1, _id: 1 } },
+    { $limit: limit },
+    { $lookup: { from: config.collections.organizations, localField: '_id', foreignField: '_id', as: 'org' } },
+    { $unwind: '$org' },
+  ]);
+  return rows.map((r) => {
+    const by = Object.fromEntries(r.roles.map((x) => [x.role, x.n]));
+    return { id: r.org.orgCode || String(r._id), name: r.org.name, total: r.total, admin: by.admin || 0, manager: by.manager || 0, viewer: by.viewer || 0 };
+  });
+}
+
+export const orgsBetween = (from, to) => Organization.countDocuments({ registeredAt: { $gte: from, $lt: to } });
+export const usersBetween = (from, to) => User.countDocuments({ createdAt: { $gte: from, $lt: to } });
+export const newUsersSince = (date) => User.countDocuments({ createdAt: { $gte: date } });

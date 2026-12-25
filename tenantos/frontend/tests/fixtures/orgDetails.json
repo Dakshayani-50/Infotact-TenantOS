@@ -1,0 +1,45 @@
+{
+  "success": true,
+  "data": {
+    "id": "ORG-1001",
+    "name": "Northwind Traders",
+    "subdomain": "northwind",
+    "status": "active",
+    "registeredAt": "2026-01-26T10:00:00.000Z",
+    "tenantDb": "tenant_northwind",
+    "usersCount": 12,
+    "roleBreakdown": {
+      "admin": 3,
+      "manager": 3,
+      "viewer": 6
+    },
+    "recentUsers": [
+      {
+        "id": "USR-2001",
+        "name": "Aarav Sharma",
+        "email": "aarav.sharma.0@northwind.example",
+        "organizationId": "ORG-1001",
+        "organizationName": "Northwind Traders",
+        "role": "admin",
+        "status": "active",
+        "createdAt": "2026-02-01T09:00:00.000Z"
+      }
+    ],
+    "recentActivities": [
+      {
+        "id": "LOG-5001",
+        "action": "organization_created",
+        "description": "Northwind Traders registered on the platform.",
+        "organization": {
+          "id": "ORG-1001",
+          "name": "Northwind Traders"
+        },
+        "user": {
+          "id": "seed",
+          "name": "Seed Script"
+        },
+        "createdAt": "2026-01-26T10:00:00.000Z"
+      }
+    ]
+  }
+}

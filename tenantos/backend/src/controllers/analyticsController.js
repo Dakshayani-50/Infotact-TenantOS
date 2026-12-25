@@ -11,6 +11,9 @@ const h = createAnalyticsHandlers({
   orgsBefore: o.orgsBefore,
   usersBefore: o.usersBefore,
   usersPerOrganization: o.usersPerOrganization,
+  usersByOrganizationRoles: o.usersByOrganizationRoles,
+  orgsBetween: o.orgsBetween,
+  usersBetween: o.usersBetween,
 });
 
 export const summary = asyncHandler(h.summary);

@@ -1,0 +1,86 @@
+{
+  "success": true,
+  "data": {
+    "range": {
+      "key": "custom",
+      "from": "2026-12-01T00:00:00.000Z",
+      "to": "2026-12-21T23:59:59.999Z"
+    },
+    "summary": {
+      "newOrganizations": 1,
+      "previousNewOrganizations": 2,
+      "organizationGrowthPct": -50,
+      "newUsers": 6,
+      "previousNewUsers": 4,
+      "userGrowthPct": 50,
+      "activeOrganizationRate": 60,
+      "averageUsersPerOrganization": 4.8
+    },
+    "organizationGrowth": [
+      {
+        "key": "2026-12",
+        "month": "Dec 26",
+        "count": 1,
+        "cumulative": 10
+      }
+    ],
+    "userGrowth": [
+      {
+        "key": "2026-12",
+        "month": "Dec 26",
+        "count": 6,
+        "cumulative": 48
+      }
+    ],
+    "statusDistribution": [
+      {
+        "status": "active",
+        "count": 6
+      },
+      {
+        "status": "suspended",
+        "count": 2
+      },
+      {
+        "status": "pending",
+        "count": 2
+      }
+    ],
+    "roleDistribution": [
+      {
+        "role": "admin",
+        "count": 10
+      },
+      {
+        "role": "manager",
+        "count": 12
+      },
+      {
+        "role": "viewer",
+        "count": 26
+      }
+    ],
+    "usersPerOrganization": [
+      {
+        "id": "ORG-1001",
+        "name": "Northwind Traders",
+        "users": 12
+      },
+      {
+        "id": "ORG-1002",
+        "name": "Bluepeak Analytics",
+        "users": 9
+      }
+    ],
+    "organizationUserComparison": [
+      {
+        "id": "ORG-1001",
+        "name": "Northwind Traders",
+        "total": 12,
+        "admin": 3,
+        "manager": 3,
+        "viewer": 6
+      }
+    ]
+  }
+}

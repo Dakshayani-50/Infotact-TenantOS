@@ -66,3 +66,15 @@ test('stats rejects a bad custom range with 422', async () => {
   const { handlers } = setup();
   await assert.rejects(() => run(handlers.stats, { query: { from: 'nope', to: '2026-12-01' } }), (e) => e.status === 422);
 });
+
+test('stats include users by organization with role split and the last-30-days count', async () => {
+  let since;
+  const { handlers } = setup({
+    usersByOrganizationRoles: async (n) => { assert.equal(n, 10); return [{ id: 'ORG-1001', name: 'Acme', total: 9, admin: 2, manager: 3, viewer: 4 }]; },
+    newUsersSince: async (d) => { since = d; return 7; },
+  });
+  const { data } = await run(handlers.stats, { query: {} });
+  assert.deepEqual(data.usersByOrganization, [{ id: 'ORG-1001', name: 'Acme', total: 9, admin: 2, manager: 3, viewer: 4 }]);
+  assert.equal(data.newUsersLast30Days, 7);
+  assert.equal(since.toISOString(), '2026-11-21T10:00:00.000Z');
+});

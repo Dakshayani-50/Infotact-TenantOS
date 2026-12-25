@@ -1,0 +1,95 @@
+{
+  "success": true,
+  "data": {
+    "range": "6m",
+    "total": 48,
+    "active": 44,
+    "inactive": 4,
+    "newUsers": 6,
+    "newUsersLast30Days": 6,
+    "roleDistribution": [
+      {
+        "role": "admin",
+        "count": 10
+      },
+      {
+        "role": "manager",
+        "count": 12
+      },
+      {
+        "role": "viewer",
+        "count": 26
+      }
+    ],
+    "statusDistribution": [
+      {
+        "status": "active",
+        "count": 44
+      },
+      {
+        "status": "inactive",
+        "count": 4
+      }
+    ],
+    "userGrowth": [
+      {
+        "key": "2026-07",
+        "month": "Jul 26",
+        "count": 0,
+        "cumulative": 40
+      },
+      {
+        "key": "2026-08",
+        "month": "Aug 26",
+        "count": 0,
+        "cumulative": 40
+      },
+      {
+        "key": "2026-09",
+        "month": "Sep 26",
+        "count": 0,
+        "cumulative": 40
+      },
+      {
+        "key": "2026-10",
+        "month": "Oct 26",
+        "count": 0,
+        "cumulative": 40
+      },
+      {
+        "key": "2026-11",
+        "month": "Nov 26",
+        "count": 0,
+        "cumulative": 40
+      },
+      {
+        "key": "2026-12",
+        "month": "Dec 26",
+        "count": 6,
+        "cumulative": 46
+      }
+    ],
+    "usersPerOrganization": [
+      {
+        "id": "ORG-1001",
+        "name": "Northwind Traders",
+        "users": 12
+      },
+      {
+        "id": "ORG-1002",
+        "name": "Bluepeak Analytics",
+        "users": 9
+      }
+    ],
+    "usersByOrganization": [
+      {
+        "id": "ORG-1001",
+        "name": "Northwind Traders",
+        "total": 12,
+        "admin": 3,
+        "manager": 3,
+        "viewer": 6
+      }
+    ]
+  }
+}

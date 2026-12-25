@@ -1,0 +1,33 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": "LOG-5001",
+      "action": "organization_created",
+      "description": "Northwind Traders registered on the platform.",
+      "organization": {
+        "id": "ORG-1001",
+        "name": "Northwind Traders"
+      },
+      "user": {
+        "id": "seed",
+        "name": "Seed Script"
+      },
+      "createdAt": "2026-01-26T10:00:00.000Z"
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "limit": 20,
+    "total": 1,
+    "totalPages": 1,
+    "actions": [
+      "organization_created",
+      "organization_activated",
+      "organization_suspended",
+      "user_registered",
+      "admin_action",
+      "login"
+    ]
+  }
+}

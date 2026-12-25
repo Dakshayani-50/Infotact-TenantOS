@@ -11,6 +11,8 @@ const h = createUserHandlers({
   userMonthlyCounts: o.userMonthlyCounts,
   usersBefore: o.usersBefore,
   usersPerOrganization: o.usersPerOrganization,
+  usersByOrganizationRoles: o.usersByOrganizationRoles,
+  newUsersSince: o.newUsersSince,
 });
 
 export const list = asyncHandler(h.list);
